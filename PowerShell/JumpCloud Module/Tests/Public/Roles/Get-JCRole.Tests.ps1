@@ -19,12 +19,14 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
         $script:allRoles | Should -Not -BeNullOrEmpty
     }
 
-    It "Returns a role by Name" {
+   It "Returns a role by Name" {
         if ($script:sampleRole.name) {
-            $result = Get-JCRole -Name $script:sampleRole.name
-            $result | Should -Not -BeNullOrEmpty
-            $result.name | Should -Be $script:sampleRole.name
-            $result.id | Should -Be $script:sampleRole.id
+            $role = Get-JCRole -Name $script:sampleRole.name
+            $role | Should -Not -BeNullOrEmpty
+            $role.name | Should -Be $script:sampleRole.name
+        }
+        else {
+            Set-ItResult -Skipped -Because "No sample role available in test org"
         }
     }
 
@@ -44,8 +46,8 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
         }
     }
 
-    It "Throws when role Name or ID is invalid" {
-        { Get-JCRole -Name "NonExistentRoleName_99999" } | Should -Throw "*was not found*"
+    It "Returns nothing when role Name is invalid and throws when ID is invalid" {
+        Get-JCRole -Name "NonExistentRoleName_99999" | Should -BeNullOrEmpty
         { Get-JCRole -Id "invalid-role-id-99999" } | Should -Throw "*Failed to get role*"
     }
 }

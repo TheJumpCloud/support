@@ -17,14 +17,12 @@ The Name of the administrator role to retrieve.
 function Get-JCRole {
     [CmdletBinding(DefaultParameterSetName = 'All')]
     param (
-        [Parameter(Mandatory = $true, ParameterSetName = 'ById', ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true)]
-        [Alias('role_id', 'execution_role_id')]
-        [System.String]
-        $Id,
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById', ValueFromPipelineByPropertyName = $true)]
+        [Alias('_id')]
+        [string]$Id,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'ByName')]
-        [System.String]
-        $Name
+        [string]$Name
     )
 
     begin {
@@ -39,16 +37,20 @@ function Get-JCRole {
             if ($PSCmdlet.ParameterSetName -eq 'ById') {
                 $URL = "$JCUrlBasePath/api/v2/roles/$Id"
                 Write-Debug $URL
-                return Invoke-JCApi -Method 'GET' -Url $URL
+                $response = Invoke-JCApi -Method 'GET' -Url $URL
+                return $response
             }
+            else {
+                $URL = "$JCUrlBasePath/api/v2/roles"
+                Write-Debug $URL
+                $roles = Get-JCResults -Url $URL -Method 'GET' -Limit 100
 
-            $URL = "$JCUrlBasePath/api/v2/roles"
-            Write-Debug $URL
-            $response = Invoke-JCApi -Method 'GET' -Url $URL
+                if ($PSCmdlet.ParameterSetName -eq 'ByName') {
+                    $matched = @($roles) | Where-Object { $_.name -eq $Name }
+                    return $matched
+                }
 
-            $roles = if ($null -ne $response.results) { $response.results } else { $response }
-            if ($null -eq $roles) {
-                $roles = @()
+                return $roles
             }
 
             if ($PSCmdlet.ParameterSetName -eq 'ByName') {
