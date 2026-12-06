@@ -16,20 +16,20 @@ on:
 jobs:
   Check-If-Merged:
     if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     steps:
       - name: Check if Merged
         run: echo {GITHUB_HEAD_REF} merged into master
 
   Filter-Branch:
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     if: contains(github.event.pull_request.labels.*.name, 'PowerShell Module')
     steps:
       - run: echo "Building JumpCloud Module Event 'JumpCloudModule_'"
 
   Check-PR-Labels:
     needs: [Filter-Branch, Check-If-Merged]
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
       - name: Validate-PR-Version-Labels
         id: validate
@@ -50,7 +50,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -114,16 +114,16 @@ jobs:
   Manual-Approval-Release:
     needs: ["Check-PR-Labels", "Build-Nuspec-Nupkg"]
     environment: PublishToPSGallery
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     steps:
       - name: Manual Approval for Release
         run: echo "Awaiting approval from required reviewers before continuing"
 
   Draft-GH-Release:
     needs: [Manual-Approval-Release]
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build Draft Release
         run: |
           VERSION=$(grep -Po '(\d+\.\d+\.\d+)' ${{ github.workspace }}/PowerShell/JumpCloud\ Module/JumpCloud.psd1)
@@ -161,7 +161,7 @@ jobs:
 
   Cleanup-Cache:
     needs: Deploy-Nupkg
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
       - name: Cleanup
         run: |
