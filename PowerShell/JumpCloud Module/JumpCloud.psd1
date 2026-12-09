@@ -51,8 +51,8 @@ PowerShellVersion = '4.0'
 # ProcessorArchitecture = ''
 
 # Modules that must be imported into the global environment prior to importing this module
-RequiredModules = @('JumpCloud.SDK.DirectoryInsights',
-               'JumpCloud.SDK.V1',
+RequiredModules = @('JumpCloud.SDK.DirectoryInsights', 
+               'JumpCloud.SDK.V1', 
                'JumpCloud.SDK.V2')
 
 # Assemblies that must be loaded prior to importing this module
