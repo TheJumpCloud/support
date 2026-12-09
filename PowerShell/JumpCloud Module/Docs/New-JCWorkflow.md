@@ -68,7 +68,7 @@ The Role ID used to identify the workflow execution.
 ```yaml
 Type: System.String
 Parameter Sets: (All)
-Aliases:
+Aliases: WorkflowRole, role_id
 
 Required: True
 Position: 2

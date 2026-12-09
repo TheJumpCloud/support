@@ -113,6 +113,9 @@ Return JumpCloud radius server information.
 ### [Get-JCReport](Get-JCReport.md)
 Ordered list of report metadata
 
+### [Get-JCRole](Get-JCRole.md)
+Gets JumpCloud administrator roles.
+
 ### [Get-JCScheduledUserstate](Get-JCScheduledUserstate.md)
 Returns scheduled userstate changes by state or returns a user's scheduled userstate changes
 
@@ -150,6 +153,12 @@ Returns the User Group members of a JumpCloud User Group.
 ### [Get-JCWorkflow](Get-JCWorkflow.md)
 Returns JumpCloud workflows for the connected organization.
 
+### [Get-JCWorkflowRun](Get-JCWorkflowRun.md)
+Gets execution runs for JumpCloud workflows.
+
+### [Get-JCWorkflowTemplate](Get-JCWorkflowTemplate.md)
+Gets JumpCloud workflow templates.
+
 ### [Import-JCCommand](Import-JCCommand.md)
 Imports a Mac, Linux or Windows JumpCloud Command into the JumpCloud admin portal from a URL
 
@@ -164,6 +173,9 @@ Triggers a JumpCloud Command to run by calling the trigger associated with the C
 
 ### [Invoke-JCDeployment](Invoke-JCDeployment.md)
 Triggers a JumpCloud Command Deployment using the CommandID and a filled out deployment CSV file.
+
+### [Invoke-JCWorkflow](Invoke-JCWorkflow.md)
+Manually triggers or invokes an existing JumpCloud workflow.
 
 ### [New-JCCommand](New-JCCommand.md)
 Creates a new JumpCloud Mac, Linux, or Windows command
@@ -262,6 +274,9 @@ Removes a JumpCloud User Group
 ### [Remove-JCUserGroupMember](Remove-JCUserGroupMember.md)
 Removes a JumpCloud User from a JumpCloud User Group
 
+### [Remove-JCWorkflow](Remove-JCWorkflow.md)
+Removes an existing JumpCloud workflow.
+
 ### [Send-JCPasswordReset](Send-JCPasswordReset.md)
 Sends a JumpCloud activation/password reset email.
 
@@ -317,6 +332,9 @@ See the \[Dynamic Group Configuration KB article\](https://jumpcloud.com/support
 
 ### [Set-JCUserGroupLDAP](Set-JCUserGroupLDAP.md)
 The Set-JCUserGroupLDAP command adds or removes a JumpCloud user group and the members to/from the JumpCloud LDAP directory.
+
+### [Set-JCWorkflow](Set-JCWorkflow.md)
+Updates an existing JumpCloud workflow.
 
 ### [Update-JCDeviceFromCSV](Update-JCDeviceFromCSV.md)
 Updates a set of JumpCloud devices from a CSV file created using the New-JCDeviceUpdateTemplate function.
