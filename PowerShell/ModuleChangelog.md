@@ -1,11 +1,11 @@
 ## 3.4.0
 
-Release Date: October 19, 2026
+Release Date: December 09, 2026
 
 #### RELEASE NOTES
 
 ```
-Adds support for managing JumpCloud Workflows through Get-JCWorkflow, New-JCWorkflow, Set-JCWorkflow, Invoke-JCWorkflow and Get-JCWorkflowRun.
+Adds support for managing JumpCloud Workflows through Get-JCWorkflow, New-JCWorkflow, Set-JCWorkflow, Invoke-JCWorkflow, Remove-JCWorkflow, Get-JCWorkflowRun, Get-JCWorkflowTemplate, and Get-JCRole.
 ```
 
 #### FEATURES:
