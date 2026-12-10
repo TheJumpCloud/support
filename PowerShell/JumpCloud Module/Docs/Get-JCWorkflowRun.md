@@ -27,6 +27,11 @@ Get-JCWorkflowRun -Id <String> [<CommonParameters>]
 Get-JCWorkflowRun -Name <String> [<CommonParameters>]
 ```
 
+### ByRunId
+```
+Get-JCWorkflowRun -RunId <String> [<CommonParameters>]
+```
+
 ## DESCRIPTION
 Get-JCWorkflowRun retrieves execution run history and status for all workflows or for a specific workflow filtered by ID or Name.
 
@@ -55,7 +60,7 @@ The Workflow ID or Workflow Run ID to retrieve.
 ```yaml
 Type: System.String
 Parameter Sets: ById
-Aliases: workflow_id, run_id
+Aliases: workflow_id
 
 Required: True
 Position: Named
@@ -71,6 +76,21 @@ The Name of the workflow to retrieve runs for.
 Type: System.String
 Parameter Sets: ByName
 Aliases:
+
+Required: True
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RunId
+The specific Workflow Run ID to retrieve.
+
+```yaml
+Type: System.String
+Parameter Sets: ByRunId
+Aliases: run_id
 
 Required: True
 Position: Named

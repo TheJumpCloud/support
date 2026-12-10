@@ -12140,7 +12140,7 @@ Get-JCUser -Username cClemons</dev:code>
     <command:syntax>
       <command:syntaxItem>
         <maml:name>Get-JCWorkflowRun</maml:name>
-        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName, ByValue)" position="named" aliases="workflow_id, run_id">
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName, ByValue)" position="named" aliases="workflow_id">
           <maml:name>Id</maml:name>
           <maml:description>
             <maml:para>The Workflow ID or Workflow Run ID to retrieve.</maml:para>
@@ -12170,9 +12170,25 @@ Get-JCUser -Username cClemons</dev:code>
         </command:parameter>
 
       </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Get-JCWorkflowRun</maml:name>
+
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="run_id">
+          <maml:name>RunId</maml:name>
+          <maml:description>
+            <maml:para>The specific Workflow Run ID to retrieve.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
     </command:syntax>
     <command:parameters>
-      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName, ByValue)" position="named" aliases="workflow_id, run_id">
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName, ByValue)" position="named" aliases="workflow_id">
         <maml:name>Id</maml:name>
         <maml:description>
           <maml:para>The Workflow ID or Workflow Run ID to retrieve.</maml:para>
@@ -12197,6 +12213,18 @@ Get-JCUser -Username cClemons</dev:code>
         <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
 
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="run_id">
+        <maml:name>RunId</maml:name>
+        <maml:description>
+          <maml:para>The specific Workflow Run ID to retrieve.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
     </command:parameters>
     <command:inputTypes />
     <command:returnValues />
@@ -16348,10 +16376,10 @@ PS C:\&gt;  New-JCPolicy -TemplateName darwin_Login_Window_Text -Values $policyV
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
-        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="2" aliases="WorkflowRole, role_id">
-          <maml:name>ExecutionRoleId</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="2" aliases="ExecutionRoleId, WorkflowRole, role_id, execution_role_id">
+          <maml:name>ExecutionRole</maml:name>
           <maml:description>
-            <maml:para>The Role ID used to identify the workflow execution.</maml:para>
+            <maml:para>The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
           <dev:type>
@@ -16424,10 +16452,10 @@ PS C:\&gt;  New-JCPolicy -TemplateName darwin_Login_Window_Text -Values $policyV
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
-      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="2" aliases="WorkflowRole, role_id">
-        <maml:name>ExecutionRoleId</maml:name>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="2" aliases="ExecutionRoleId, WorkflowRole, role_id, execution_role_id">
+        <maml:name>ExecutionRole</maml:name>
         <maml:description>
-          <maml:para>The Role ID used to identify the workflow execution.</maml:para>
+          <maml:para>The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
         <dev:type>
@@ -28076,10 +28104,10 @@ PS C:\&gt;  Set-JCPolicy -PolicyName "macOS - Login Window Policy" -Values $poli
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
-        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="3" aliases="WorkflowRole, role_id">
-          <maml:name>ExecutionRoleId</maml:name>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="3" aliases="ExecutionRoleId, WorkflowRole, role_id, execution_role_id">
+          <maml:name>ExecutionRole</maml:name>
           <maml:description>
-            <maml:para>The Role ID used to identify the workflow execution.</maml:para>
+            <maml:para>The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
           <dev:type>
@@ -28125,6 +28153,28 @@ PS C:\&gt;  Set-JCPolicy -PolicyName "macOS - Login Window Policy" -Values $poli
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
 
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="cf">
+          <maml:name>Confirm</maml:name>
+          <maml:description>
+            <maml:para>Prompts you for confirmation before running the cmdlet.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="wi">
+          <maml:name>WhatIf</maml:name>
+          <maml:description>
+            <maml:para>Shows what would happen if the cmdlet runs. The cmdlet is not run.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -28152,10 +28202,10 @@ PS C:\&gt;  Set-JCPolicy -PolicyName "macOS - Login Window Policy" -Values $poli
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
-      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="3" aliases="WorkflowRole, role_id">
-        <maml:name>ExecutionRoleId</maml:name>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="3" aliases="ExecutionRoleId, WorkflowRole, role_id, execution_role_id">
+        <maml:name>ExecutionRole</maml:name>
         <maml:description>
-          <maml:para>The Role ID used to identify the workflow execution.</maml:para>
+          <maml:para>The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
         <dev:type>
@@ -28200,6 +28250,30 @@ PS C:\&gt;  Set-JCPolicy -PolicyName "macOS - Login Window Policy" -Values $poli
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="cf">
+        <maml:name>Confirm</maml:name>
+        <maml:description>
+          <maml:para>Prompts you for confirmation before running the cmdlet.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.Management.Automation.SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="wi">
+        <maml:name>WhatIf</maml:name>
+        <maml:description>
+          <maml:para>Shows what would happen if the cmdlet runs. The cmdlet is not run.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.Management.Automation.SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
       </command:parameter>
     </command:parameters>
     <command:inputTypes />

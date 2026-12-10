@@ -8,15 +8,10 @@ Describe -Tag('JCWorkflow') 'Get-JCWorkflowRun 1.0' {
             [void](Connect-JCOnline -JumpCloudAPIKey ($global:JCAPIKEY ?? $env:JCAPIKEY) -Force)
         }
 
-        $script:roleId = InModuleScope 'JumpCloud' {
-            $roles = Invoke-JCApi -Method GET -Url "$JCUrlBasePath/api/v2/roles"
-            if ($roles.results -and $roles.results.Count -gt 0) {
-                return $roles.results[0].id
-            } elseif ($roles -and $roles.Count -gt 0) {
-                return $roles[0].id
-            }
-            return $null
-        }
+        $roles = Get-JCRole
+        $roles | Should -Not -BeNullOrEmpty
+        $script:roleId = @($roles)[0].id
+        $script:roleId | Should -Not -BeNullOrEmpty
 
         $script:dsl = @{
             schedule = @{ on = @{ one = @{ with = @{ source = "external" } } } }
@@ -25,7 +20,8 @@ Describe -Tag('JCWorkflow') 'Get-JCWorkflowRun 1.0' {
 
         # Create test workflow and invoke an execution run
         $script:testName = "Pester_WorkflowRun_$(Get-Random)"
-        $script:testWorkflow = New-JCWorkflow -Name $script:testName -ExecutionRoleId $script:roleId -Dsl $script:dsl
+        $script:testWorkflow = New-JCWorkflow -Name $script:testName -ExecutionRoleId $script:roleId -Dsl $script:dsl -Status 'active'
+        $script:testWorkflow.id | Should -Not -BeNullOrEmpty
         $null = Invoke-JCWorkflow -Id $script:testWorkflow.id
         Start-Sleep -Seconds 3
     }
@@ -33,9 +29,7 @@ Describe -Tag('JCWorkflow') 'Get-JCWorkflowRun 1.0' {
     AfterAll {
         if ($script:testWorkflow.id) {
             try {
-                InModuleScope 'JumpCloud' {
-                    Invoke-JCApi -Method DELETE -Url "$JCUrlBasePath/api/v2/workflows/$($script:testWorkflow.id)"
-                }
+                Remove-JCWorkflow -Id $script:testWorkflow.id -Force
             } catch { }
         }
     }
@@ -48,6 +42,14 @@ Describe -Tag('JCWorkflow') 'Get-JCWorkflowRun 1.0' {
     It "Returns workflow runs by workflow ID" {
         $runs = Get-JCWorkflowRun -Id $script:testWorkflow.id
         $runs | Should -Not -BeNullOrEmpty
+        $script:sampleRunId = @($runs)[0].id
+    }
+
+    It "Returns a specific workflow run by RunId" {
+        $script:sampleRunId | Should -Not -BeNullOrEmpty
+        $run = Get-JCWorkflowRun -RunId $script:sampleRunId
+        $run | Should -Not -BeNullOrEmpty
+        $run.id | Should -Be $script:sampleRunId
     }
 
     It "Returns workflow runs by workflow Name" {
@@ -62,5 +64,9 @@ Describe -Tag('JCWorkflow') 'Get-JCWorkflowRun 1.0' {
 
     It "Throws when workflow Name is invalid" {
         { Get-JCWorkflowRun -Name "NonExistentWorkflowName_99999" } | Should -Throw "*was not found*"
+    }
+
+    It "Throws when RunId is invalid" {
+        { Get-JCWorkflowRun -RunId "invalid-run-id-99999" } | Should -Throw "*Failed to get workflow run*"
     }
 }

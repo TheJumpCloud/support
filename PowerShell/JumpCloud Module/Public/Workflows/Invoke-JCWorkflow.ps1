@@ -57,8 +57,7 @@ function Invoke-JCWorkflow {
             }
         }
         catch {
-            $errorMessage = $_.Exception.Message
-            throw "Failed to invoke workflow '$Id'. Details: $errorMessage"
+            throw "Failed to invoke workflow '$Id'. Details: $_"
         }
     }
 }

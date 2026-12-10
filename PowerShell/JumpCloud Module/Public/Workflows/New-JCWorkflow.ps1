@@ -4,20 +4,24 @@ Creates a new JumpCloud workflow.
 .DESCRIPTION
 New-JCWorkflow creates a new workflow in the connected JumpCloud organization.
 .EXAMPLE
-PS C:\> $dsl = @{ trigger = @{ type = 'external' }; actions = @( @{ type = 'getApiSystemusers' } ) }
-PS C:\> New-JCWorkflow -Name "My Workflow" -ExecutionRoleId "64a2f2...123" -Dsl $dsl
+PS C:\> $dsl = @{ schedule = @{ on = @{ one = @{ with = @{ source = 'external' } } } }; do = @( @{ getSystemUsers = @{ call = 'jc_operation'; with = @{ operationId = 'getApiSystemusers'; queryParams = @{ limit = 10 } } } } ) }
+PS C:\> New-JCWorkflow -Name "My Workflow" -ExecutionRole "Administrator" -Dsl $dsl
 
-Creates a new active workflow named "My Workflow".
+Creates a new workflow named "My Workflow" in 'inactive' status by default.
+.EXAMPLE
+PS C:\> New-JCWorkflow -Name "Active Sync" -ExecutionRoleId "64a2f2b1c456c7890def1234" -Dsl $dsl -Status 'active'
+
+Creates and immediately activates a workflow using a specific role ID.
 .PARAMETER Name
 The name of the workflow.
 .PARAMETER Description
 The description of the workflow.
-.PARAMETER ExecutionRoleId
-The Role ID used to identify the workflow execution.
+.PARAMETER ExecutionRole
+The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.
 .PARAMETER Dsl
-JSON definition of the workflow DSL.
+JSON or hashtable definition of the workflow DSL.
 .PARAMETER Status
-Status of the workflow. Valid values are 'active' or 'inactive'. Default is 'active'.
+Status of the workflow. Valid values are 'active' or 'inactive'. Default is 'inactive'.
 #>
 function New-JCWorkflow {
     [CmdletBinding()]
@@ -27,9 +31,9 @@ function New-JCWorkflow {
         $Name,
 
         [Parameter(Mandatory = $true, ValueFromPipelineByPropertyName = $true)]
-        [Alias('WorkflowRole', 'role_id')]
+        [Alias('ExecutionRoleId', 'WorkflowRole', 'role_id', 'execution_role_id')]
         [System.String]
-        $ExecutionRoleId,
+        $ExecutionRole,
 
         [Parameter(Mandatory = $true, ValueFromPipelineByPropertyName = $true)]
         [System.Object]
@@ -42,7 +46,7 @@ function New-JCWorkflow {
         [Parameter(Mandatory = $false, ValueFromPipelineByPropertyName = $true)]
         [ValidateSet('active', 'inactive')]
         [System.String]
-        $Status = 'active'
+        $Status = 'inactive'
     )
 
     begin {
@@ -54,12 +58,18 @@ function New-JCWorkflow {
 
     process {
         try {
+            $resolvedRoleId = $ExecutionRole
+            if ($ExecutionRole -notmatch '^[0-9a-fA-F]{24}$') {
+                $role = Get-JCRole -Name $ExecutionRole
+                $resolvedRoleId = $role.id
+            }
+
             $URL = "$JCUrlBasePath/api/v2/workflows"
             Write-Debug $URL
 
             $body = @{
                 name              = $Name
-                execution_role_id = $ExecutionRoleId
+                execution_role_id = $resolvedRoleId
                 dsl               = $Dsl
                 status            = $Status
             }
@@ -68,7 +78,7 @@ function New-JCWorkflow {
                 $body.Add('description', $Description)
             }
 
-            $jsonBody = $body | ConvertTo-Json -Depth 10 -Compress
+            $jsonBody = $body | ConvertTo-Json -Depth 20 -Compress
 
             return Invoke-JCApi -Method 'POST' -Url $URL -Body $jsonBody
         }

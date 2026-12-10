@@ -13,7 +13,7 @@ Creates a new JumpCloud workflow.
 ## SYNTAX
 
 ```
-New-JCWorkflow [-Name] <String> [-ExecutionRoleId] <String> [-Dsl] <Object> [[-Description] <String>]
+New-JCWorkflow [-Name] <String> [-ExecutionRole] <String> [-Dsl] <Object> [[-Description] <String>]
  [[-Status] <String>] [<CommonParameters>]
 ```
 
@@ -62,13 +62,13 @@ Accept pipeline input: True (ByPropertyName)
 Accept wildcard characters: False
 ```
 
-### -ExecutionRoleId
-The Role ID used to identify the workflow execution.
+### -ExecutionRole
+The Role ID or Role Name used to identify the workflow execution. Aliased to ExecutionRoleId, WorkflowRole, and role_id.
 
 ```yaml
 Type: System.String
 Parameter Sets: (All)
-Aliases: WorkflowRole, role_id
+Aliases: ExecutionRoleId, WorkflowRole, role_id, execution_role_id
 
 Required: True
 Position: 2

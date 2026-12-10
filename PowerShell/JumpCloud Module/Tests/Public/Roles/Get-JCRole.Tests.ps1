@@ -9,9 +9,10 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
         }
 
         $script:allRoles = Get-JCRole
-        if ($script:allRoles -and (@($script:allRoles).Count -gt 0)) {
-            $script:sampleRole = @($script:allRoles)[0]
-        }
+        $script:allRoles | Should -Not -BeNullOrEmpty
+        $script:sampleRole = @($script:allRoles)[0]
+        $script:sampleRole.id | Should -Not -BeNullOrEmpty
+        $script:sampleRole.name | Should -Not -BeNullOrEmpty
     }
 
     It "Returns all administrator roles when no parameters are specified" {
@@ -19,7 +20,7 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
         $script:allRoles | Should -Not -BeNullOrEmpty
     }
 
-   It "Returns a role by Name" {
+    It "Returns a role by Name" {
         if ($script:sampleRole.name) {
             $role = Get-JCRole -Name $script:sampleRole.name
             $role | Should -Not -BeNullOrEmpty
@@ -36,6 +37,9 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
             $result | Should -Not -BeNullOrEmpty
             $result.id | Should -Be $script:sampleRole.id
         }
+        else {
+            Set-ItResult -Skipped -Because "No sample role available in test org"
+        }
     }
 
     It "Accepts role object via pipeline" {
@@ -44,10 +48,13 @@ Describe -Tag('JCRole', 'JCWorkflow') 'Get-JCRole 1.0' {
             $result | Should -Not -BeNullOrEmpty
             $result.id | Should -Be $script:sampleRole.id
         }
+        else {
+            Set-ItResult -Skipped -Because "No sample role available in test org"
+        }
     }
 
-    It "Returns nothing when role Name is invalid and throws when ID is invalid" {
-        Get-JCRole -Name "NonExistentRoleName_99999" | Should -BeNullOrEmpty
+    It "Throws when role Name is not found and when ID is invalid" {
+        { Get-JCRole -Name "NonExistentRoleName_99999" } | Should -Throw "*was not found*"
         { Get-JCRole -Id "invalid-role-id-99999" } | Should -Throw "*Failed to get role*"
     }
 }

@@ -41,30 +41,26 @@ function Get-JCRole {
                 return $response
             }
             else {
-                $URL = "$JCUrlBasePath/api/v2/roles"
-                Write-Debug $URL
-                $roles = Get-JCResults -Url $URL -Method 'GET' -Limit 100
+            $URL = "$JCUrlBasePath/api/v2/roles"
+            Write-Debug $URL
+            $rawRoles = Get-JCResults -Url $URL -Method 'GET' -Limit 100
+            $roles = @($rawRoles | ForEach-Object {
+                if ($null -ne $_.results) { $_.results } else { $_ }
+            })
+        }
 
-                if ($PSCmdlet.ParameterSetName -eq 'ByName') {
-                    $matched = @($roles) | Where-Object { $_.name -eq $Name }
-                    return $matched
-                }
-
-                return $roles
+        if ($PSCmdlet.ParameterSetName -eq 'ByName') {
+            $matched = @($roles | Where-Object { $_.name -eq $Name })
+            if (-not $matched -or $matched.Count -eq 0) {
+                throw "Role with Name '$Name' was not found."
             }
-
-            if ($PSCmdlet.ParameterSetName -eq 'ByName') {
-                $matched = @($roles) | Where-Object { $_.name -eq $Name }
-                if (-not $matched -or $matched.Count -eq 0) {
-                    throw "Role with Name '$Name' was not found."
-                }
-                if ($matched.Count -gt 1) {
-                    throw "Multiple roles found with Name '$Name'. Use -Id instead."
-                }
-                return $matched[0]
+            if ($matched.Count -gt 1) {
+                throw "Multiple roles found with Name '$Name'. Use -Id instead."
             }
+            return $matched[0]
+        }
 
-            return $roles
+        return $roles
         }
         catch {
             $errorMessage = $_.Exception.Message

@@ -57,12 +57,11 @@ function Remove-JCWorkflow {
 
             if ($Force -and -not $WhatIfPreference) { $ConfirmPreference = 'None' }
             if ($PSCmdlet.ShouldProcess("Workflow ID: $Id", "Remove Workflow")) {
-                return Invoke-JCApi -Method 'DELETE' -Url $URL
+                $null = Invoke-JCApi -Method 'DELETE' -Url $URL
             }
         }
         catch {
-            $errorMessage = $_.Exception.Message
-            throw "Failed to remove workflow '$Id'. Details: $errorMessage"
+            throw "Failed to remove workflow '$Id'. Details: $_"
         }
     }
 }

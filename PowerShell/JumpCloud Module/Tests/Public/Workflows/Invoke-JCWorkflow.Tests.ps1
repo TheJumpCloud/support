@@ -8,37 +8,27 @@ Describe -Tag('JCWorkflow') 'Invoke-JCWorkflow 1.0' {
             [void](Connect-JCOnline -JumpCloudAPIKey ($global:JCAPIKEY ?? $env:JCAPIKEY) -Force)
         }
 
-        $script:roleId = InModuleScope 'JumpCloud' {
-            $roles = Invoke-JCApi -Method GET -Url "$JCUrlBasePath/api/v2/roles"
-            if ($roles.results -and $roles.results.Count -gt 0) {
-                return $roles.results[0].id
-            } elseif ($roles -and $roles.Count -gt 0) {
-                return $roles[0].id
-            }
-            return $null
-        }
+        $roles = Get-JCRole
+        $roles | Should -Not -BeNullOrEmpty
+        $script:roleId = @($roles)[0].id
+        $script:roleId | Should -Not -BeNullOrEmpty
 
         $script:dsl = @{
             schedule = @{ on = @{ one = @{ with = @{ source = "external" } } } }
             do = @( @{ getSystemUsers = @{ call = "jc_operation"; with = @{ operationId = "getApiSystemusers"; queryParams = @{ limit = 10 } } } } )
         }
 
-        # Create test workflow to invoke
+        # Create active test workflow to invoke
         $script:testName = "Pester_Invoke_$(Get-Random)"
-        $script:testWorkflow = New-JCWorkflow -Name $script:testName -ExecutionRoleId $script:roleId -Dsl $script:dsl
+        $script:testWorkflow = New-JCWorkflow -Name $script:testName -ExecutionRoleId $script:roleId -Dsl $script:dsl -Status 'active'
+        $script:testWorkflow.id | Should -Not -BeNullOrEmpty
     }
 
     AfterAll {
-        # Cleanup any test workflows that failed to delete during tests
-        InModuleScope 'JumpCloud' {
-            $leftovers = Invoke-JCApi -Method GET -Url "$JCUrlBasePath/api/v2/workflows"
-            foreach ($w in $leftovers.results) {
-                if ($w.name -match "^Pester_Remove_") {
-                    try {
-                        Invoke-JCApi -Method DELETE -Url "$JCUrlBasePath/api/v2/workflows/$($w.id)"
-                    } catch { }
-                }
-            }
+        if ($script:testWorkflow.id) {
+            try {
+                Remove-JCWorkflow -Id $script:testWorkflow.id -Force
+            } catch { }
         }
     }
 
@@ -60,6 +50,17 @@ Describe -Tag('JCWorkflow') 'Invoke-JCWorkflow 1.0' {
     It "Supports -WhatIf parameter" {
         $result = Invoke-JCWorkflow -Id $script:testWorkflow.id -WhatIf
         $result | Should -BeNullOrEmpty
+    }
+
+    It "Throws with API error details when workflow is inactive" {
+        $inactiveName = "Pester_Invoke_Inactive_$(Get-Random)"
+        $inactiveWf = New-JCWorkflow -Name $inactiveName -ExecutionRoleId $script:roleId -Dsl $script:dsl
+        try {
+            { Invoke-JCWorkflow -Id $inactiveWf.id } | Should -Throw "*workflow is not active*"
+        }
+        finally {
+            Remove-JCWorkflow -Id $inactiveWf.id -Force
+        }
     }
 
     It "Throws when workflow ID or Name is invalid" {

@@ -58,7 +58,7 @@ function Get-JCWorkflowTemplate {
             Write-Debug $URL
             $response = Invoke-JCApi -Method 'GET' -Url $URL
 
-            $templates = if ($null -ne $response.results) { $response.results } else { $response }
+            $templates = if ($null -ne $response.templates) { $response.templates } elseif ($null -ne $response.results) { $response.results } else { $response }
 
             if ($null -eq $templates) {
                 $templates = @()

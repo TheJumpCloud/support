@@ -2,29 +2,38 @@
 .SYNOPSIS
 Gets execution runs for JumpCloud workflows.
 .DESCRIPTION
-Get-JCWorkflowRun retrieves execution run history and status for all workflows or for a specific workflow filtered by ID or Name.
+Get-JCWorkflowRun retrieves execution run history and status for all workflows, for a specific workflow filtered by ID or Name, or for a specific execution run by RunId.
 .EXAMPLE
 PS C:\> Get-JCWorkflowRun
 .EXAMPLE
 PS C:\> Get-JCWorkflowRun -Id '673dd658ac4a0658c780f9ff'
 .EXAMPLE
 PS C:\> Get-JCWorkflowRun -Name 'Daily User Sync'
+.EXAMPLE
+PS C:\> Get-JCWorkflowRun -RunId '673dd658ac4a0658c780fa11'
 .PARAMETER Id
-The Workflow ID or Workflow Run ID to retrieve.
+The Workflow ID to retrieve execution runs for.
 .PARAMETER Name
-The Name of the workflow to retrieve runs for.
+The Name of the workflow to retrieve execution runs for.
+.PARAMETER RunId
+The specific Workflow Run ID to retrieve.
 #>
 function Get-JCWorkflowRun {
     [CmdletBinding(DefaultParameterSetName = 'All')]
     param (
         [Parameter(Mandatory = $true, ParameterSetName = 'ById', ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true)]
-        [Alias('workflow_id', 'run_id')]
+        [Alias('workflow_id')]
         [System.String]
         $Id,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'ByName')]
         [System.String]
-        $Name
+        $Name,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByRunId')]
+        [Alias('run_id')]
+        [System.String]
+        $RunId
     )
 
     begin {
@@ -48,45 +57,37 @@ function Get-JCWorkflowRun {
         }
 
         try {
-            if ($PSCmdlet.ParameterSetName -eq 'All') {
+            if ($PSCmdlet.ParameterSetName -eq 'ByRunId') {
+                $URL = "$JCUrlBasePath/api/v2/workflows/runs/$RunId"
+                Write-Debug $URL
+                return Invoke-JCApi -Method 'GET' -Url $URL
+            }
+            elseif ($PSCmdlet.ParameterSetName -eq 'All') {
                 $URL = "$JCUrlBasePath/api/v2/workflows/runs"
                 Write-Debug $URL
-                $response = Invoke-JCApi -Method 'GET' -Url $URL
-
-                if ($null -ne $response.results) {
-                    return $response.results
-                }
-                return $response
-            } else {
-                # Query API filtering by workflow_id query parameter
+                $rawRuns = Get-JCResults -Url $URL -Method 'GET' -Limit 100
+                return @($rawRuns | ForEach-Object {
+                    if ($null -ne $_.results) { $_.results } else { $_ }
+                })
+            }
+            else {
                 $URL = "$JCUrlBasePath/api/v2/workflows/runs?workflow_id=$Id"
                 Write-Debug $URL
-                $response = Invoke-JCApi -Method 'GET' -Url $URL
-
-                $runs = if ($null -ne $response.results) { $response.results } else { $response }
-
-                # Fallback check: If empty, try getting run directly by Run ID (/runs/{runId})
-                if ($null -eq $runs -or (@($runs).Count) -eq 0) {
-                    try {
-                        $runUrl = "$JCUrlBasePath/api/v2/workflows/runs/$Id"
-                        Write-Debug $runUrl
-                        $singleRun = Invoke-JCApi -Method 'GET' -Url $runUrl
-                        if ($singleRun) {
-                            return $singleRun
-                        }
-                    } catch {
-                        # Fall through if not found by Run ID
-                    }
-                }
-
-                return $runs
+                $rawRuns = Get-JCResults -Url $URL -Method 'GET' -Limit 100
+                return @($rawRuns | ForEach-Object {
+                    if ($null -ne $_.results) { $_.results } else { $_ }
+                })
             }
         }
         catch {
-            $errorMessage = $_.Exception.Message
-            if ($PSCmdlet.ParameterSetName -ne 'All') {
+            $errorMessage = $_
+            if ($PSCmdlet.ParameterSetName -eq 'ByRunId') {
+                throw "Failed to get workflow run '$RunId'. Details: $errorMessage"
+            }
+            elseif ($PSCmdlet.ParameterSetName -ne 'All') {
                 throw "Failed to get workflow runs for '$Id'. Details: $errorMessage"
-            } else {
+            }
+            else {
                 throw "Failed to get workflow runs. Details: $errorMessage"
             }
         }
