@@ -1,12 +1,33 @@
+## 3.5.0
+
+Release Date: December 10, 2026
+
+#### RELEASE NOTES
+
+```
+Adds support for managing JumpCloud Workflows through Get-JCWorkflow, New-JCWorkflow, Set-JCWorkflow, Invoke-JCWorkflow, Remove-JCWorkflow, Get-JCWorkflowRun, Get-JCWorkflowTemplate, and Get-JCRole.
+```
+
+#### FEATURES:
+
+- Adds `Get-JCWorkflow` to return workflows using the JumpCloud Workflows LIST and GET API endpoints
+- Adds `New-JCWorkflow` to create workflows with the required DSL and execution role parameters
+- Adds `Set-JCWorkflow` to update existing workflows with support for partial updates
+- Adds `Invoke-JCWorkflow` to manually trigger workflow execution runs by ID or Name
+- Adds `Remove-JCWorkflow` to delete workflows by ID or Name
+- Adds `Get-JCWorkflowRun` to retrieve workflow execution runs for all workflows or by ID or Name
+- Adds `Get-JCWorkflowTemplate` to retrieve available workflow templates by ID, Name, Category, or list all
+- Adds `Get-JCRole` to retrieve available JumpCloud administrator roles by ID, Name, or list all
+
 ## 3.4.0
 
-Release Date: September 22, 2026
+Release Date: December 9, 2026
 
 #### RELEASE NOTES
 
 ```
 Adds secure credential selection in Connect-JCOnline using stored vault keys, including -Select and -Credential.
-Reworked the `Get-JCSystemApp` function to no longer use SystemInsights and instead uses the search query endpoint to return relevant information
+Reworked the Get-JCSystemApp function to no longer use SystemInsights and instead uses the search query endpoint to return relevant information
 Fixes bug with Remove-JCAssociation
 ```
 

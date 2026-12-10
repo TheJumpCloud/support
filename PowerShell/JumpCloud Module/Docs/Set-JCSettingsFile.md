@@ -14,9 +14,8 @@ Updates the JumpCloud Module Settings File
 ## SYNTAX
 
 ```
-Set-JCSettingsFile [-vaultSuffix <PSObject>]
- [-moduleBannerMessageCount <PSObject>] [-JCEnvironmentLocation <PSObject>] [-parallelOverride <PSObject>]
- [<CommonParameters>]
+Set-JCSettingsFile [-moduleBannerMessageCount <PSObject>]
+ [-parallelOverride <PSObject>] [-JCEnvironmentLocation <PSObject>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
