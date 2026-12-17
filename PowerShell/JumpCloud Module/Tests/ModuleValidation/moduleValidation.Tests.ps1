@@ -11,12 +11,12 @@ Describe -Tag:('ModuleValidation') 'Module Manifest Tests' {
         # validate required Modules
         $RequiredModules = @('JumpCloud.SDK.DirectoryInsights', 'JumpCloud.SDK.V1', 'JumpCloud.SDK.V2')
         $RequiredModules | ForEach-Object {
-            $module.RequiredModules.Name | should -Contain $_
+            $module.RequiredModules.Name | Should -Contain $_
         }
 
         $ExportedFuncs = $module.ExportedFunctions.keys | Group-Object
         foreach ($func in $ExportedFuncs) {
-            $func.count | should -BeExactly 1
+            $func.count | Should -BeExactly 1
         }
         # Validate module version
         $latestModule = Find-Module -Name JumpCloud
@@ -28,26 +28,26 @@ Describe -Tag:('ModuleValidation') 'Module Manifest Tests' {
                 $versionString = "$($(([version]$latestModule.Version).Major) + 1).0.0"
                 Write-Host "[Module Validation Tests] Development Version Major Release Version: $($module.Version) Should be $versionString"
                 $module.Version.Major | Should -Be (([version]$latestModule.Version).Major + 1)
-                $module.Version | should -BeGreaterThan $latestModule.version
+                $module.Version | Should -BeGreaterThan $latestModule.version
 
             }
             'minor' {
                 $versionString = "$($(([version]$latestModule.Version).Major)).$(([version]$latestModule.Version).minor + 1).0"
                 Write-Host "[Module Validation Tests] Development Version Minor Release Version: $($module.Version) Should be $versionString"
                 $module.Version.Minor | Should -Be (([version]$latestModule.Version).Minor + 1)
-                $module.Version | should -BeGreaterThan $latestModule.version
+                $module.Version | Should -BeGreaterThan $latestModule.version
 
             }
             'patch' {
                 $versionString = "$($(([version]$latestModule.Version).Major)).$(([version]$latestModule.Version).minor).$(([version]$latestModule.Version).Build + 1)"
                 Write-Host "[Module Validation Tests] Development Version Build Release Version: $($module.Version) Should be $versionString"
                 $module.Version.Build | Should -Be (([version]$latestModule.Version).Build + 1)
-                $module.Version | should -BeGreaterThan $latestModule.version
+                $module.Version | Should -BeGreaterThan $latestModule.version
 
             }
             'manual' {
                 Write-Host "[Module Validation Tests] Development Version Release Version: $($module.Version) is going to be manually released to PowerShell Gallery"
-                $module.Version | should -BeGreaterThan $latestModule.version
+                $module.Version | Should -BeGreaterThan $latestModule.version
             }
         }
 
@@ -98,9 +98,20 @@ Describe -Tag:('ModuleValidation') 'Module Manifest Tests' {
             }
             $todayDate = Get-Date -UFormat "%B %d, %Y"
             if ($todayDate | Select-String -Pattern "0\d,") {
-                $todayDate = "$(Get-Date -UFormat %B) $($(Get-Date -Uformat %d) -replace '0', ''), $(Get-Date -UFormat %Y)"
+                $todayDate = "$(Get-Date -UFormat %B) $($(Get-Date -UFormat %d) -replace '0', ''), $(Get-Date -UFormat %Y)"
             }
             $latestReleaseDate | Should -Be $todayDate
         }
+    }
+    It 'Static list of endpoints disallowing x-org-id in NoOrgIdEndpoints.json matches Swagger specification' {
+        $DeployFunctionsPath = Join-Path -Path ((Get-Item -Path $FilePath_psd1).Directory.Parent.FullName) -ChildPath 'Deploy/Functions/Get-JCEndpointsWithoutOrgId.ps1'
+        . $DeployFunctionsPath
+
+        $DynamicEndpoints = @(Get-JCEndpointsWithoutOrgId)
+        $NoOrgIdEndpointsPath = Join-Path -Path ((Get-Item -Path $FilePath_psd1).Directory.FullName) -ChildPath 'NoOrgIdEndpoints.json'
+        $StaticEndpoints = @(Get-Content -Path $NoOrgIdEndpointsPath -Raw | ConvertFrom-Json)
+
+        $Diff = Compare-Object -ReferenceObject $DynamicEndpoints -DifferenceObject $StaticEndpoints
+        $Diff | Should -BeNullOrEmpty
     }
 }

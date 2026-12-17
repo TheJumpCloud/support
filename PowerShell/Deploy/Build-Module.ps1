@@ -28,6 +28,14 @@ if ($ManualModuleVersion) {
 }
 Write-Host ('[status]PowerShell Gallery Name:' + $PSGalleryInfo.Name + ';CurrentVersion:' + $PSGalleryInfo.Version + '; NextVersion:' + $ModuleVersion )
 # EndRegion Checking PowerShell Gallery module version
+# Region Updating endpoints that disallow x-org-id
+Write-Host ('[status]Updating endpoints without x-org-id')
+. "$PSScriptRoot/Functions/Get-JCEndpointsWithoutOrgId.ps1"
+$EndpointsWithoutOrgId = Get-JCEndpointsWithoutOrgId
+
+$NoOrgIdEndpointsPath = Join-Path -Path $FolderPath_Module -ChildPath 'NoOrgIdEndpoints.json'
+@($EndpointsWithoutOrgId) | ConvertTo-Json | Set-Content -Path $NoOrgIdEndpointsPath -Force
+# EndRegion Updating endpoints that disallow x-org-id
 # Region Building New-JCModuleManifest
 Write-Host ('[status]Building New-JCModuleManifest')
 New-JCModuleManifest -Path:($FilePath_psd1) `
