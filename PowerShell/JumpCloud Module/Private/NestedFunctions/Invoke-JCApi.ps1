@@ -17,23 +17,42 @@ function Invoke-JCApi {
         if ([System.String]::IsNullOrEmpty($env:JCApiKey)) {
             Connect-JCOnline -force | Out-Null
         }
+        # Carrega e faz cache da lista dinâmica de endpoints que não aceitam x-org-id
+        if ($null -eq $script:DisallowXOrgIdEndpoints) {
+            $moduleRoot = (Get-Item -Path $PSScriptRoot).Parent.Parent.FullName
+            $endpointsFilePath = Join-Path -Path $moduleRoot -ChildPath 'NoOrgIdEndpoints.json'
+            if (Test-Path -Path $endpointsFilePath) {
+                $script:DisallowXOrgIdEndpoints = @(Get-Content -Path $endpointsFilePath -Raw | ConvertFrom-Json)
+            } else {
+                $script:DisallowXOrgIdEndpoints = @('/api/organizations*', '/api/v2/providers/*', '/api/v2/organizations/*')
+            }
+        }
+
+        # Remove query string antes de comparar o path da URL
+        $UrlPathOnly = ($Url -split '\?')[0]
+        $IsExcludedEndpoint = $false
+        foreach ($pattern in $script:DisallowXOrgIdEndpoints) {
+            if ($UrlPathOnly -like "*$pattern") {
+                $IsExcludedEndpoint = $true
+                break
+            }
+        }
+
         # Populate $env:JCOrgId if its not set
-        if (-not [System.String]::IsNullOrEmpty($env:JCApiKey) -and [System.String]::IsNullOrEmpty($env:JCOrgId) -and $Url -notlike '*/api/organizations*') {
+        if (-not [System.String]::IsNullOrEmpty($env:JCApiKey) -and [System.String]::IsNullOrEmpty($env:JCOrgId) -and -not $IsExcludedEndpoint) {
             Set-JCOrganization -JumpCloudAPIKey:($env:JCApiKey) | Out-Null
         }
-        #Set JC headers
+
+        # Set JC headers
         $Headers = @{
             'Content-Type' = 'application/json';
             'Accept'       = 'application/json';
             'x-api-key'    = "$($env:JCApiKey)";
             'x-org-id'     = "$($env:JCOrgId)";
         }
-        # TODO: CUT-4439 need a dynamic list of endpoints that do not accept x-org-id
-        # Organizations endpoint does not accept x-org-id in header
-        if (
-            ($Url -like '*/api/organizations*') -or
-            ($URL -like "*/api/v2/providers/*") -or
-            ($URL -like "*/api/v2/organizations/*")) {
+
+        # Endpoints that do not accept x-org-id in header
+        if ($IsExcludedEndpoint) {
             $Headers.Remove('x-org-id') | Out-Null
         }
     }
