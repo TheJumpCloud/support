@@ -1,6 +1,6 @@
 ## 3.5.0
 
-Release Date: December 10, 2026
+Release Date: December 21, 2026
 
 #### RELEASE NOTES
 
