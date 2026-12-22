@@ -55,6 +55,12 @@ function Get-JCWorkflow {
                     return Invoke-JCApi -Method 'GET' -Url $URL
                 }
                 'ByName' {
+                    # Use local filtering for names containing commas
+                    # because the API interprets commas as filter separators.
+                    if ($Name.Contains(',')) {
+                        return Get-JCWorkflow -ErrorAction Stop | Where-Object { $_.name -ceq $Name }
+                    }
+
                     # Paginated LIST endpoint with API name filter
                     $encodedName = [System.Uri]::EscapeDataString($Name)
                     $URL = "$JCUrlBasePath/api/v2/workflows?filter=name:eq:$encodedName"
@@ -62,8 +68,7 @@ function Get-JCWorkflow {
 
                     if ($Parallel) {
                         return Get-JCResults -URL $URL -method 'GET' -limit $limit -parallel $true
-                    }
-                    else {
+                    } else {
                         return Get-JCResults -URL $URL -method 'GET' -limit $limit
                     }
                 }
@@ -74,14 +79,12 @@ function Get-JCWorkflow {
 
                     if ($Parallel) {
                         return Get-JCResults -URL $URL -method 'GET' -limit $limit -parallel $true
-                    }
-                    else {
+                    } else {
                         return Get-JCResults -URL $URL -method 'GET' -limit $limit
                     }
                 }
             }
-        }
-        catch {
+        } catch {
             throw $_
         }
     }
