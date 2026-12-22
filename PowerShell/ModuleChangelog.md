@@ -1,3 +1,17 @@
+## 3.5.0
+
+Release Date: December 22, 2026
+
+#### RELEASE NOTES
+
+```
+Dynamically generates the list of endpoints that do not accept the x-org-id header from the JumpCloud v1 and v2 Swagger specifications.
+```
+
+#### FEATURES:
+
+- Replaces the hardcoded endpoint list in `Invoke-JCApi` with a dynamically generated `NoOrgIdEndpoints.json` file during the module build.
+
 ## 3.4.0
 
 Release Date: September 22, 2026
