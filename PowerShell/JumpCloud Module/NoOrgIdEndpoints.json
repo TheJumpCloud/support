@@ -299,6 +299,7 @@
   "/api/v2/privileged-access/blocking-rules/*/edit",
   "/api/v2/privileged-access/blocking-rules/options",
   "/api/v2/privileged-access/clusters",
+  "/api/v2/privileged-access/clusters/options",
   "/api/v2/privileged-access/connections",
   "/api/v2/privileged-access/connections/*/detail",
   "/api/v2/privileged-access/connections/*/force-closes",
