@@ -21,7 +21,7 @@ Adds support for managing JumpCloud Workflows through Get-JCWorkflow, New-JCWork
 
 ## 3.4.0
 
-Release Date: December 9, 2026
+Release Date: September 22, 2026
 
 #### RELEASE NOTES
 
